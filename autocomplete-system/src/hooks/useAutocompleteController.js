@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useReducer, useRef, useState } from 'react';
+import { autocompleteReducer, initialState } from '../state /autocompleteReducer';
 
 /**
  * The CONTROLLER ("brain") from the article's architecture.
@@ -11,56 +12,66 @@ import { useCallback, useState } from 'react';
  *
  * (Part 2 will extend the contract with `cursor` and `signal`.)
  */
-export function useAutocompleteController({ getSuggestions, limit = 8, onSelect }) {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [status, setStatus] = useState('idle'); // idle | loading | success | error
-  const [isOpen, setIsOpen] = useState(false);
+export function useAutocompleteController({ 
+  requestAdapter, 
+  limit = 8, 
+  minQueryLength = 1, 
+  onInput,
+  onChange,
+  onSelect,
+  onFocus,
+  onBlur, }) {
+
+  const [state, dispatch] = useReducer(autocompleteReducer, initialState);
+
+  const listeners = useRef({});
+  listeners.current = { onInput, onChange, onSelect, onFocus, onBlur };
 
   const search = useCallback(
     async (value) => {
-      if (!value.trim()) {
-        setResults([]);
-        setStatus('idle');
+      const query = value.trim();
+      console.log(query.length);
+      if (query.length < minQueryLength) {
+        dispatch({ type: 'RESULTS_CLEARED' });
         return;
       }
-      setStatus('loading');
+      dispatch({ type: 'REQUEST_STARTED' });
       try {
-        const { items } = await getSuggestions({ query: value, limit });
-        setResults(items);
-        setStatus('success');
-      } catch {
-        setResults([]); // never show an old list underneath an error message
-        setStatus('error');
+        const { items, nextCursor } = await requestAdapter({ query, limit });
+        dispatch({ type: 'REQUEST_SUCCEEDED', items, nextCursor });
+      } catch (error) {
+        dispatch({ type: 'REQUEST_FAILED', error });
       }
     },
-    [getSuggestions, limit],
+    [requestAdapter, limit, minQueryLength],
   );
 
-  // Input UI -> controller
   const handleInputChange = useCallback(
     (value) => {
-      setQuery(value);
-      setIsOpen(true);
+      dispatch({ type: 'INPUT_CHANGED', query: value });
+      listeners.current.onInput?.(value);
+      listeners.current.onChange?.(value);
       search(value);
     },
     [search],
   );
 
-  // Results UI -> controller
-  const handleSelect = useCallback(
-    (item) => {
-      setQuery(item.value ?? item.text); // contract: commit `value`, else `text`
-      setResults([]);
-      setStatus('idle');
-      setIsOpen(false);
-      onSelect?.(item); // tell the host app what was chosen
-    },
-    [onSelect],
-  );
+  const handleSelect = useCallback((item) => {
+    const text = item.value ?? item.text; // contract: commit `value`, else `text`
+    dispatch({ type: 'ITEM_SELECTED', text });
+    listeners.current.onChange?.(text);
+    listeners.current.onSelect?.(item);
+  }, []);
 
-  const open = useCallback(() => setIsOpen(true), []);
-  const close = useCallback(() => setIsOpen(false), []);
+  const open = useCallback(() => {
+    dispatch({ type: 'OPENED' });
+    listeners.current.onFocus?.();
+  }, []);
 
-  return { query, results, status, isOpen, handleInputChange, handleSelect, open, close };
+  const close = useCallback(() => {
+    dispatch({ type: 'CLOSED' });
+  }, []);
+
+  const notifyBlur = useCallback(() => listeners.current.onBlur?.(), []);
+  return { ...state, handleInputChange, handleSelect, open, close, notifyBlur };
 }

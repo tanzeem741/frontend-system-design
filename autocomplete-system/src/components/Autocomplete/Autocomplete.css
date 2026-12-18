@@ -1,23 +1,33 @@
+/* Design tokens. Approach A (theme object) overrides these custom properties. */
 .ac {
+  --ac-text: var(--text, #1b1f24);
+  --ac-muted: var(--muted, #667085);
+  --ac-surface: var(--surface, #fff);
+  --ac-border: var(--border, #d9dde3);
+  --ac-accent: var(--accent, #2563eb);
+  --ac-hover: #eef2ff;
+  --ac-radius: var(--radius, 12px);
+  --ac-text-size: 1rem;
+  --ac-font: inherit;
+
   position: relative;
   width: 100%;
   max-width: 560px;
+  font-family: var(--ac-font);
+  font-size: var(--ac-text-size);
+  color: var(--ac-text);
 }
 
 .ac__input {
   width: 100%;
   padding: 12px 14px;
-  font-size: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-surface);
+  color: var(--ac-text);
 }
-
-.ac__input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
+.ac__input:focus { outline: 2px solid var(--ac-accent); outline-offset: 1px; }
 
 .ac__popup {
   position: absolute;
@@ -27,42 +37,27 @@
   z-index: 10;
   max-height: 360px;
   overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
 }
 
-.ac__list {
-  list-style: none;
-  margin: 0;
-  padding: 6px;
-}
+.ac__list { list-style: none; margin: 0; padding: 6px; }
 
 .ac__option {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
   padding: 10px 12px;
   border-radius: 8px;
   cursor: pointer;
 }
+.ac__option:hover { background: var(--ac-hover); }
 
-.ac__option:hover {
-  background: #eef2ff;
-}
+.ac__thumb { border-radius: 8px; flex: none; }
+.ac__option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ac__subtitle { font-size: 0.8em; color: var(--ac-muted); }
 
-.ac__subtitle {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.ac__status {
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.ac__status--error {
-  color: var(--danger);
-}
+.ac__status { padding: 10px 14px; font-size: 0.9em; color: var(--ac-muted); }
+.ac__status--error { color: var(--danger, #b42318); }

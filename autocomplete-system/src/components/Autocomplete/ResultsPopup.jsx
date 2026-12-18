@@ -1,28 +1,32 @@
+import { cx } from '../../utils/cx.js';
+import DefaultOption from './DefaultOption.jsx';
+
 /**
- * RESULTS UI (POPUP): renders what the controller gives it and reports
- * which result the user picked.
+ * RESULTS UI (POPUP). Renders what the controller gives it.
+ *
+ * APPROACH C (render callback): `renderOption(item, { query })` supplies the
+ * row CONTENT. The component keeps ownership of the <li> wrapper (key, click
+ * handling, and from Part 7 the ARIA role), so a consumer's markup cannot
+ * break behaviour or accessibility.
  */
-export default function ResultsPopup({ results, status, onSelect }) {
+export default function  ResultsPopup({ results, status, query, onSelect, classNames = {}, renderOption }) {
   return (
-    // onMouseDown: keep focus in the input while the user clicks inside the
-    // popup, so the input never blurs (and closes the popup) mid-click.
-    // tabIndex=-1: Chrome makes scrollable containers keyboard-focusable;
-    // without this, Tab would land on the popup <div> instead of leaving.
-    <div className="ac__popup" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
-      {status === 'loading' && <div className="ac__status">Searching…</div>}
+    // mousedown preventDefault: keep focus in the input while clicking inside.
+    // tabIndex -1: Chrome makes scrollable containers tabbable; opt out.
+    <div className={cx('ac__popup', classNames.popup)} tabIndex={-1} onMouseDown={(e) => e.preventDefault()}>
+      {status === 'loading' && <div className={cx('ac__status', classNames.status)}>Searching…</div>}
       {status === 'error' && (
-        <div className="ac__status ac__status--error">Couldn't load suggestions.</div>
+        <div className={cx('ac__status ac__status--error', classNames.status)}>Couldn't load suggestions.</div>
       )}
       {status === 'success' && results.length === 0 && (
-        <div className="ac__status">No results found</div>
+        <div className={cx('ac__status', classNames.status)}>No results found</div>
       )}
 
       {results.length > 0 && (
-        <ul className="ac__list">
+        <ul className={cx('ac__list', classNames.list)}>
           {results.map((item) => (
-            <li key={item.id} className="ac__option" onClick={() => onSelect(item)}>
-              {item.text}
-              {item.subtitle && <span className="ac__subtitle">{item.subtitle}</span>}
+            <li key={item.id} className={cx('ac__option', classNames.option)} onClick={() => onSelect(item)}>
+              {renderOption ? renderOption(item, { query }) : <DefaultOption item={item} classNames={classNames} />}
             </li>
           ))}
         </ul>

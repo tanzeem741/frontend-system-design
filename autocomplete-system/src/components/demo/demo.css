@@ -1,0 +1,13 @@
+/* Consumer CSS for APPROACH B (class names). Not part of the component. */
+.my-search__input { border: 2px solid #0f766e; border-radius: 4px; background: #f0fdfa; }
+.my-search__popup { border: 2px solid #0f766e; border-radius: 4px; background: #f0fdfa; }
+.my-search__option { border-radius: 0; border-bottom: 1px dashed #99f6e4; }
+.my-search__option:hover { background: #ccfbf1; }
+.my-search__subtitle { font-style: italic; color: #0f766e; }
+
+/* Row styling for APPROACH C. */
+.rc-row { display: flex; align-items: center; gap: 10px; }
+.rc-row__icon { font-size: 1.3rem; }
+.rc-row__main { display: flex; flex-direction: column; }
+.rc-row__main small { color: var(--muted); text-transform: capitalize; }
+.eventlog { margin: 0; padding-left: 18px; font-size: 0.8rem; max-height: 160px; overflow: auto; }
