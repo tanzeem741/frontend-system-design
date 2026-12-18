@@ -15,6 +15,9 @@ export default function  ResultsPopup({ results, status, query, onSelect, classN
     // tabIndex -1: Chrome makes scrollable containers tabbable; opt out.
     <div className={cx('ac__popup', classNames.popup)} tabIndex={-1} onMouseDown={(e) => e.preventDefault()}>
       {status === 'loading' && <div className={cx('ac__status', classNames.status)}>Searching…</div>}
+      {status === 'offline' && (
+        <div className={cx('ac__status', classNames.status)}>You're offline. Suggestions will load when you reconnect.</div>
+      )}
       {status === 'error' && (
         <div className={cx('ac__status ac__status--error', classNames.status)}>Couldn't load suggestions.</div>
       )}

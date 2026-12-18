@@ -15,6 +15,9 @@ export const mockConfig = {
   failureRate: 0, // 0..1 chance that any request fails
 };
 
+const seen = new Map(); // query -> how many requests the server has received for it
+export const resetMock = () => seen.clear();
+
 const rand = (min, max) => Math.round(min + Math.random() * (max - min));
 
 export const LATENCY_PROFILES = {
@@ -27,6 +30,10 @@ export const LATENCY_PROFILES = {
   inverse: {
     label: 'Out-of-order demo (short queries reply last)',
     delay: (q) => Math.max(150, 2200 - q.length * 450),
+  },
+  repeatSlow: {
+   label: 'Same-query race (1st request slow, repeats fast)',
+    delay: (_q, nth) => (nth === 1 ? 2200 : 150),
   },
 };
 
@@ -96,7 +103,9 @@ const abortError = (signal) =>
 
 export function searchApi({ query = '', limit = 10, cursor, signal } = {}) {
   const q = normalize(query);
-  const delay = LATENCY_PROFILES[mockConfig.latency].delay(q);
+  const nth = (seen.get(q) ?? 0) + 1;
+  seen.set(q, nth);
+  const delay = LATENCY_PROFILES[mockConfig.latency].delay(q, nth);
   // The query "boom" ALWAYS fails, so you can demo the error state on demand.
   const shouldFail = q === 'boom' || Math.random() < mockConfig.failureRate;
   const entry = track(q);
@@ -118,7 +127,7 @@ export function searchApi({ query = '', limit = 10, cursor, signal } = {}) {
       signal?.removeEventListener('abort', onAbort);
       if (shouldFail) {
         settle(entry, { status: 'error' });
-        reject(new Error('503 Service Unavailable (mock)'));
+        reject(Object.assign(new Error('503 Service Unavailable (mock)'), { status: 503 }));
         return;
       }
       const response = runQuery(q, limit, cursor);
