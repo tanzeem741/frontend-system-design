@@ -1,11 +1,10 @@
-/**
- * INPUT FIELD UI: a controlled input. It only reports what the user typed;
- * it never fetches, filters or decides anything.
- */
-export default function AutocompleteInput({ value, onChange, onFocus, placeholder, ...rest }) {
+import { cx } from '../../utils/cx.js';
+
+/** INPUT FIELD UI: a controlled input. Reports typing; never fetches or decides. */
+export default function AutocompleteInput({ value, onChange, onFocus, placeholder, className, ...rest }) {
   return (
     <input
-      className="ac__input"
+      className={cx('ac__input', className)}
       type="text"
       value={value}
       placeholder={placeholder}
