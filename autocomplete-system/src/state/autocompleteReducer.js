@@ -34,6 +34,8 @@ export function autocompleteReducer(state, action) {
     case 'REQUEST_FAILED':
       // never show an old list underneath an error message
       return { ...state, status: 'error', results: [], nextCursor: undefined, error: action.error };
+    case 'OFFLINE':
+      return { ...state, status: 'offline', results: [], nextCursor: undefined, error: null };
     case 'ITEM_SELECTED':
       return { ...initialState, query: action.text, isOpen: false };
     case 'OPENED':

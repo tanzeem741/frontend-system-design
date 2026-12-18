@@ -17,6 +17,12 @@ export default function Autocomplete({
   requestAdapter,
   limit,
   minQueryLength,
+  raceStrategy,
+  abortStale,
+  timeout,
+  retries,
+  retryBaseMs,
+  onRetry,
   onInput,
   onChange,
   onSelect,
@@ -28,7 +34,8 @@ export default function Autocomplete({
   placeholder = 'Search…',
 }) {
   const c = useAutocompleteController({
-    requestAdapter, limit, minQueryLength, onInput, onChange, onSelect, onFocus, onBlur,
+     requestAdapter, limit, minQueryLength, raceStrategy, abortStale, timeout, retries, retryBaseMs, onRetry,
+     onInput, onChange, onSelect, onFocus, onBlur,
   });
 
   // Close only when focus leaves the WHOLE component.

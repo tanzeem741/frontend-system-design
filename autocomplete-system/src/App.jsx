@@ -8,6 +8,7 @@ import NetworkLog from './components/NetworkLog.jsx';
 import { searchApi } from './services/mockApi.js';
 import { acmeSearch } from './services/providerApi.js';
 import { createAcmeAdapter } from './services/adapters.js';
+import OptionsPanel from './components/demo/OptionsPanel.jsx';
 import './components/demo/demo.css';
 
 const TABS = [
@@ -24,7 +25,9 @@ export default function App() {
   const [minLen, setMinLen] = useState(1);
   const [selected, setSelected] = useState(null);
   const [events, setEvents] = useState([]);
+  const [opts, setOpts] = useState({ raceStrategy: 'generation', abortStale: true, retries: 2, timeout: 3000 });
   const seq = useRef(0);
+
 
   const log = useCallback((name, detail = '') => {
     setEvents((prev) => [{ id: ++seq.current, name, detail }, ...prev].slice(0, 30));
@@ -60,12 +63,12 @@ export default function App() {
 
           {tab === 'v1' && <NaiveAutocomplete />}
           {tab === 'default' && (
-            <Autocomplete requestAdapter={mockAdapter} limit={5} minQueryLength={minLen} {...listeners} />
+            <Autocomplete requestAdapter={mockAdapter} limit={5} minQueryLength={minLen} {...opts} {...listeners} />
           )}
           {tab === 'theme' && <ThemedExample requestAdapter={mockAdapter} />}
           {tab === 'classes' && <ClassNamesExample requestAdapter={mockAdapter} />}
           {tab === 'render' && <RenderCallbackExample requestAdapter={mockAdapter} />}
-          {tab === 'acme' && <Autocomplete requestAdapter={acmeAdapter} limit={8} {...listeners} />}
+          {tab === 'acme' && <Autocomplete requestAdapter={acmeAdapter} limit={8} {...opts} {...listeners} />}
 
           <p className="hint">{selected ? `Selected: ${selected.text} (${selected.type})` : 'Nothing selected yet'}</p>
           <label className="hint">
@@ -77,6 +80,8 @@ export default function App() {
         <section className="card">
           <h2>Mock server</h2>
           <MockControls />
+          <h2 style={{ marginTop: 16 }}>Network options</h2>
+          <OptionsPanel options={opts} onChange={setOpts} />
           <h2 style={{ marginTop: 16 }}>Events (default / acme tabs)</h2>
           <EventLog events={events} />
         </section>
